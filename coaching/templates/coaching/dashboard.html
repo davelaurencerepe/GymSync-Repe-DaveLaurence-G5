@@ -1,0 +1,103 @@
+{% extends "payments/base.html" %}
+{% block title %}Coach Dashboard - GymSync{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm border-start border-success border-4">
+    <h2 class="fw-bold text-dark mb-1">Coach Dashboard</h2>
+    <p class="text-muted mb-0">
+        Welcome back, <strong class="text-dark">{{ user.get_full_name|default:user.username }}</strong>!
+        (Role: <span class="badge bg-success">{{ user.get_role_display }}</span>)
+    </p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="table-card p-3 d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Enrolled Members</div>
+                <div class="fs-3 fw-bold text-dark">{{ member_count }}</div>
+            </div>
+            <i class="bi bi-people-fill fs-2 text-primary"></i>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="table-card p-3 d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Plans Posted</div>
+                <div class="fs-3 fw-bold text-dark">{{ plan_count }}</div>
+            </div>
+            <i class="bi bi-clipboard2-pulse-fill fs-2 text-success"></i>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="table-card p-3 d-flex justify-content-between align-items-center">
+            <div>
+                <div class="text-muted small fw-semibold text-uppercase">Upcoming Sessions</div>
+                <div class="fs-3 fw-bold text-dark">{{ upcoming_count }}</div>
+            </div>
+            <i class="bi bi-calendar-check-fill fs-2 text-warning"></i>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'coaching:plan_create' %}?type=WORKOUT" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i> New Workout Plan</a>
+    <a href="{% url 'coaching:plan_create' %}?type=MEAL" class="btn btn-outline-primary"><i class="bi bi-egg-fried me-1"></i> New Meal Suggestion</a>
+    <a href="{% url 'coaching:plan_list' %}" class="btn btn-outline-secondary"><i class="bi bi-list-ul me-1"></i> All Plans</a>
+    <a href="{% url 'coaching:calendar' %}" class="btn btn-outline-secondary"><i class="bi bi-calendar3 me-1"></i> Schedule Calendar</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="table-card p-4 h-100">
+            <h4 class="fw-bold mb-3"><i class="bi bi-people text-primary me-2"></i>My Enrolled Members</h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Member</th><th>Enrolled</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for e in enrollments %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold text-dark">{{ e.member.get_full_name|default:e.member.username }}</div>
+                                <div class="small text-muted">@{{ e.member.username }}</div>
+                            </td>
+                            <td>{{ e.enrolled_at|date:"M d, Y" }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'coaching:member_detail' e.member.pk %}" class="btn btn-outline-primary btn-sm">View</a>
+                                <a href="{% url 'coaching:plan_create' %}?member={{ e.member.pk }}" class="btn btn-outline-success btn-sm">Add Plan</a>
+                                <a href="{% url 'coaching:session_create' %}?member={{ e.member.pk }}" class="btn btn-outline-warning btn-sm">Schedule</a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-3 d-block mb-1"></i>No members have enrolled with you yet.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="table-card p-4 h-100">
+            <h4 class="fw-bold mb-3"><i class="bi bi-calendar-event text-warning me-2"></i>Upcoming Sessions</h4>
+            {% for s in upcoming %}
+                <div class="border rounded-3 p-2 px-3 mb-2 bg-light">
+                    <div class="fw-semibold text-dark">{{ s.title }}</div>
+                    <div class="small text-muted">
+                        {{ s.date|date:"D, M d" }} &bull; {{ s.start_time|time:"g:i A" }} - {{ s.end_time|time:"g:i A" }}
+                        &bull; {{ s.member.get_full_name|default:s.member.username }}
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted mb-0">No upcoming sessions. Use the calendar to schedule one.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

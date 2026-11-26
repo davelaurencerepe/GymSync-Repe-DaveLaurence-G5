@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'accounts',
     'dashboard',
     'payments',
+    'coaching',
 ]
 
 MIDDLEWARE = [
