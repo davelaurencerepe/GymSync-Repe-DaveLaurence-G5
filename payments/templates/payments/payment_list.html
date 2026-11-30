@@ -10,9 +10,16 @@
             <span class="badge bg-secondary ms-1">{{ payments|length }} record{{ payments|length|pluralize }}</span>
         </p>
     </div>
-    <a href="{% url 'payments:create' %}" class="btn btn-primary fw-semibold">
-        <i class="bi bi-plus-circle me-1"></i> Record Payment
-    </a>
+    <div class="d-flex gap-2">
+        {% if user.role == "ADMIN" or user.is_superuser %}
+            <a href="{% url 'payments:plan_list' %}" class="btn btn-outline-primary fw-semibold">
+                <i class="bi bi-tags-fill me-1"></i> Manage Plans
+            </a>
+        {% endif %}
+        <a href="{% url 'payments:create' %}" class="btn btn-primary fw-semibold">
+            <i class="bi bi-plus-circle me-1"></i> Record Payment
+        </a>
+    </div>
 </div>
 
 <div class="table-card p-4">
