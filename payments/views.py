@@ -7,7 +7,7 @@ from django.db.models import Count, Max, ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
-from .forms import MembershipPlanForm, PaymentForm
+from .forms import MembershipPlanForm, PaymentForm, WalkInPaymentForm
 from .models import MembershipPlan, Payment
 
 STAFF_ROLES = ("ADMIN", "STAFF")
@@ -43,6 +43,8 @@ def payment_list(request):
             Q(member__username__icontains=q)
             | Q(member__first_name__icontains=q)
             | Q(member__last_name__icontains=q)
+            | Q(walkin_name__icontains=q)
+            | Q(walkin_contact__icontains=q)
         )
     payments = list(payments)
     for p in payments:
@@ -67,17 +69,40 @@ def payment_create(request):
 
 
 @staff_required
+def walkin_create(request):
+    form = WalkInPaymentForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        payment = form.save(commit=False)
+        payment.member = None
+        payment.period_start = payment.payment_date
+        payment.recorded_by = request.user
+        payment.save()
+        messages.success(
+            request,
+            f"Walk-in payment recorded for {payment.payer_name} (₱{payment.amount}).",
+        )
+        return redirect("payments:list")
+    return render(request, "payments/payment_form.html",
+                  {"form": form, "title": "Record Walk-In Payment"})
+
+
+@staff_required
 def payment_update(request, pk):
     payment = get_object_or_404(Payment, pk=pk)
     if not can_edit(request.user, payment):
         raise PermissionDenied
-    form = PaymentForm(request.POST or None, instance=payment)
+    form_cls = WalkInPaymentForm if payment.is_walkin else PaymentForm
+    form = form_cls(request.POST or None, instance=payment)
     if request.method == "POST" and form.is_valid():
-        form.save()
+        updated = form.save(commit=False)
+        if updated.is_walkin:
+            updated.period_start = updated.payment_date
+        updated.save()
         messages.success(request, "Payment updated.")
         return redirect("payments:list")
+    title = "Edit Walk-In Payment" if payment.is_walkin else "Edit Payment"
     return render(request, "payments/payment_form.html",
-                  {"form": form, "title": "Edit Payment"})
+                  {"form": form, "title": title})
 
 
 @staff_required
