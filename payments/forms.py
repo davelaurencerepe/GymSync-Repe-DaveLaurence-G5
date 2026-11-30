@@ -1,10 +1,38 @@
+from decimal import Decimal
+
 from django import forms
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
-from .models import Payment
+from .models import MembershipPlan, Payment
 
 User = get_user_model()
+
+
+class MembershipPlanForm(forms.ModelForm):
+    class Meta:
+        model = MembershipPlan
+        fields = ["name", "duration_days", "price"]
+        widgets = {
+            "name": forms.TextInput(attrs={"placeholder": "e.g. Monthly"}),
+            "duration_days": forms.NumberInput(attrs={"min": "1", "placeholder": "e.g. 30"}),
+            "price": forms.NumberInput(attrs={"min": "0.01", "step": "0.01", "placeholder": "e.g. 1000.00"}),
+        }
+
+    def clean_name(self):
+        return self.cleaned_data["name"].strip()
+
+    def clean_duration_days(self):
+        days = self.cleaned_data["duration_days"]
+        if days < 1:
+            raise forms.ValidationError("Duration must be at least 1 day.")
+        return days
+
+    def clean_price(self):
+        price = self.cleaned_data["price"]
+        if price <= Decimal("0"):
+            raise forms.ValidationError("Price must be greater than zero.")
+        return price
 
 
 class PaymentForm(forms.ModelForm):
