@@ -1,0 +1,61 @@
+{% extends "payments/base.html" %}
+{% block title %}{{ m.username }} - GymSync{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm border-start border-primary border-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">{{ m.get_full_name|default:m.username }}</h2>
+        <p class="text-muted mb-0">
+            @{{ m.username }} &bull; {{ m.email|default:"no email" }} &bull; {{ m.contact_number|default:"no contact number" }}
+            &bull; Enrolled {{ enrollment.enrolled_at|date:"M d, Y" }}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'coaching:plan_create' %}?member={{ m.pk }}&type=WORKOUT" class="btn btn-primary btn-sm">+ Workout</a>
+        <a href="{% url 'coaching:plan_create' %}?member={{ m.pk }}&type=MEAL" class="btn btn-outline-primary btn-sm">+ Meal</a>
+        <a href="{% url 'coaching:session_create' %}?member={{ m.pk }}" class="btn btn-outline-warning btn-sm">+ Session</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="table-card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-lightning-charge text-primary me-2"></i>Workout Plans</h5>
+            {% for p in workout_plans %}
+                <div class="border rounded-3 p-3 mb-2 bg-light">
+                    <div class="d-flex justify-content-between">
+                        <div class="fw-semibold text-dark">{{ p.title }}</div>
+                        <a href="{% url 'coaching:plan_update' p.pk %}" class="small">Edit</a>
+                    </div>
+                    <div class="small text-muted">{{ p.details|linebreaksbr }}</div>
+                </div>
+            {% empty %}<p class="text-muted mb-0">No workout plans yet.</p>{% endfor %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="table-card p-4 h-100">
+            <h5 class="fw-bold mb-3"><i class="bi bi-egg-fried text-success me-2"></i>Meal / Nutrition Suggestions</h5>
+            {% for p in meal_plans %}
+                <div class="border rounded-3 p-3 mb-2 bg-light">
+                    <div class="d-flex justify-content-between">
+                        <div class="fw-semibold text-dark">{{ p.title }}</div>
+                        <a href="{% url 'coaching:plan_update' p.pk %}" class="small">Edit</a>
+                    </div>
+                    <div class="small text-muted">{{ p.details|linebreaksbr }}</div>
+                </div>
+            {% empty %}<p class="text-muted mb-0">No meal suggestions yet.</p>{% endfor %}
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="table-card p-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-calendar-event text-warning me-2"></i>Upcoming Sessions</h5>
+            {% for s in sessions %}
+                <div class="border rounded-3 p-2 px-3 mb-2 bg-light">
+                    <span class="fw-semibold text-dark">{{ s.title }}</span>
+                    <span class="small text-muted">&bull; {{ s.date|date:"D, M d" }} {{ s.start_time|time:"g:i A" }} - {{ s.end_time|time:"g:i A" }}</span>
+                </div>
+            {% empty %}<p class="text-muted mb-0">No upcoming sessions.</p>{% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

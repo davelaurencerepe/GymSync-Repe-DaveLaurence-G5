@@ -1,0 +1,44 @@
+{% extends "payments/base.html" %}
+{% block title %}My Plans - GymSync{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-3 shadow-sm border-start border-success border-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+        <h2 class="fw-bold text-dark mb-1">Workout &amp; Meal Plans</h2>
+        <p class="text-muted mb-0">Plans you posted for your enrolled members.
+            <span class="badge bg-secondary ms-1">{{ plans|length }} plan{{ plans|length|pluralize }}</span></p>
+    </div>
+    <a href="{% url 'coaching:plan_create' %}" class="btn btn-primary fw-semibold"><i class="bi bi-plus-circle me-1"></i> Create Plan</a>
+</div>
+
+<div class="table-card p-4">
+    <div class="mb-3 d-flex gap-2">
+        <a href="{% url 'coaching:plan_list' %}" class="btn btn-sm {% if not plan_type %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
+        <a href="?type=WORKOUT" class="btn btn-sm {% if plan_type == 'WORKOUT' %}btn-primary{% else %}btn-outline-primary{% endif %}">Workout</a>
+        <a href="?type=MEAL" class="btn btn-sm {% if plan_type == 'MEAL' %}btn-primary{% else %}btn-outline-primary{% endif %}">Meal</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Type</th><th>Title</th><th>Member</th><th>Posted</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                {% for p in plans %}
+                <tr>
+                    <td><span class="badge {% if p.plan_type == 'WORKOUT' %}bg-primary{% else %}bg-success{% endif %}">{{ p.get_plan_type_display }}</span></td>
+                    <td class="fw-semibold text-dark">{{ p.title }}</td>
+                    <td>{{ p.member.get_full_name|default:p.member.username }}</td>
+                    <td>{{ p.created_at|date:"M d, Y" }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'coaching:plan_update' p.pk %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil-square"></i> Edit</a>
+                        <a href="{% url 'coaching:plan_delete' p.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted py-4"><i class="bi bi-inbox fs-3 d-block mb-1"></i>No plans found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

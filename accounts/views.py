@@ -19,8 +19,13 @@ def register_view(request):
 
 @login_required
 def dashboard_router(request):
-    if request.user.role == 'ADMIN':
+    role = request.user.role
+    if role == 'ADMIN':
         return redirect('admin_dashboard')
+    if role == 'COACH':
+        return redirect('coaching:dashboard')
+    if role == 'STAFF':
+        return redirect('payments:list')
     return redirect('member_dashboard')
 
 @login_required

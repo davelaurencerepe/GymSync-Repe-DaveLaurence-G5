@@ -5,6 +5,7 @@ class User(AbstractUser):
     class Role(models.TextChoices):
         ADMIN = 'ADMIN', 'Admin'
         STAFF = 'STAFF', 'Staff'
+        COACH = 'COACH', 'Coach'
         MEMBER = 'MEMBER', 'Member'
 
     role = models.CharField(max_length=20, choices=Role.choices, default=Role.MEMBER)
