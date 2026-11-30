@@ -35,23 +35,7 @@ class MembershipPlanForm(forms.ModelForm):
         return price
 
 
-class PaymentForm(forms.ModelForm):
-    class Meta:
-        model = Payment
-        fields = ["member", "plan", "amount", "method",
-                  "payment_date", "period_start", "notes"]
-        widgets = {
-            "payment_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
-            "period_start": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
-        }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["member"].queryset = User.objects.filter(role=User.Role.MEMBER)
-        self.fields["member"].label_from_instance = (
-            lambda u: f"{u.get_full_name() or u.username} ({u.username})"
-        )
-
+class BasePaymentForm(forms.ModelForm):
     def clean_payment_date(self):
         date = self.cleaned_data["payment_date"]
         if date > timezone.localdate():
@@ -68,3 +52,57 @@ class PaymentForm(forms.ModelForm):
                 f"Amount is less than the {plan.name} plan price (₱{plan.price}).",
             )
         return cleaned
+
+
+class PaymentForm(BasePaymentForm):
+    class Meta:
+        model = Payment
+        fields = ["member", "plan", "amount", "method",
+                  "payment_date", "period_start", "notes"]
+        widgets = {
+            "payment_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "period_start": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["member"].required = True
+        self.fields["plan"].required = True
+        self.fields["member"].queryset = User.objects.filter(role=User.Role.MEMBER)
+        self.fields["member"].label_from_instance = (
+            lambda u: f"{u.get_full_name() or u.username} ({u.username})"
+        )
+
+
+class WalkInPaymentForm(BasePaymentForm):
+    class Meta:
+        model = Payment
+        fields = ["walkin_name", "walkin_contact", "plan", "amount",
+                  "method", "payment_date", "notes"]
+        labels = {
+            "walkin_name": "Guest Name",
+            "walkin_contact": "Contact Number (Optional)",
+            "plan": "Plan (Optional)",
+        }
+        widgets = {
+            "walkin_name": forms.TextInput(attrs={"placeholder": "e.g. Juan Dela Cruz"}),
+            "walkin_contact": forms.TextInput(attrs={"placeholder": "e.g. 09171234567"}),
+            "amount": forms.NumberInput(attrs={"min": "0.01", "step": "0.01", "placeholder": "e.g. 150.00"}),
+            "payment_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
+            "notes": forms.TextInput(attrs={"placeholder": "Optional notes"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["walkin_name"].required = True
+        self.fields["plan"].required = False
+        self.fields["plan"].empty_label = "Day Pass (Custom Amount)"
+
+    def clean_walkin_name(self):
+        name = self.cleaned_data["walkin_name"].strip()
+        if not name:
+            raise forms.ValidationError("Guest name is required.")
+        return name
+
+    def clean_walkin_contact(self):
+        return self.cleaned_data["walkin_contact"].strip()

@@ -10,12 +10,15 @@
             <span class="badge bg-secondary ms-1">{{ payments|length }} record{{ payments|length|pluralize }}</span>
         </p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         {% if user.role == "ADMIN" or user.is_superuser %}
             <a href="{% url 'payments:plan_list' %}" class="btn btn-outline-primary fw-semibold">
                 <i class="bi bi-tags-fill me-1"></i> Manage Plans
             </a>
         {% endif %}
+        <a href="{% url 'payments:walkin_create' %}" class="btn btn-outline-success fw-semibold">
+            <i class="bi bi-person-walking me-1"></i> Walk-In Payment
+        </a>
         <a href="{% url 'payments:create' %}" class="btn btn-primary fw-semibold">
             <i class="bi bi-plus-circle me-1"></i> Record Payment
         </a>
@@ -27,7 +30,7 @@
         <div class="col-md-6 col-lg-5">
             <div class="input-group">
                 <span class="input-group-text"><i class="bi bi-search"></i></span>
-                <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by member name or username">
+                <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by member, guest name, or contact">
             </div>
         </div>
         <div class="col-auto">
@@ -55,10 +58,26 @@
                 <tr>
                     <td>{{ p.payment_date|date:"M d, Y" }}</td>
                     <td>
-                        <div class="fw-semibold text-dark">{{ p.member.get_full_name|default:p.member.username }}</div>
-                        <div class="small text-muted">@{{ p.member.username }}</div>
+                        {% if p.member %}
+                            <div class="fw-semibold text-dark">{{ p.member.get_full_name|default:p.member.username }}</div>
+                            <div class="small text-muted">@{{ p.member.username }}</div>
+                        {% else %}
+                            <div class="fw-semibold text-dark">
+                                {{ p.walkin_name }}
+                                <span class="badge bg-warning-subtle text-warning-emphasis ms-1">Walk-In</span>
+                            </div>
+                            {% if p.walkin_contact %}
+                                <div class="small text-muted">{{ p.walkin_contact }}</div>
+                            {% endif %}
+                        {% endif %}
                     </td>
-                    <td><span class="badge bg-info-subtle text-info-emphasis">{{ p.plan.name }}</span></td>
+                    <td>
+                        {% if p.plan %}
+                            <span class="badge bg-info-subtle text-info-emphasis">{{ p.plan.name }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary-emphasis">Day Pass</span>
+                        {% endif %}
+                    </td>
                     <td class="fw-semibold">₱{{ p.amount }}</td>
                     <td>{{ p.get_method_display }}</td>
                     <td>{{ p.period_end|date:"M d, Y" }}</td>
