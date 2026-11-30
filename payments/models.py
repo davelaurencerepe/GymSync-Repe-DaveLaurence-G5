@@ -25,10 +25,20 @@ class Payment(models.Model):
     ]
 
     member = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="payments"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="payments",
     )
+    walkin_name = models.CharField(max_length=100, blank=True)
+    walkin_contact = models.CharField(max_length=20, blank=True)
     plan = models.ForeignKey(
-        MembershipPlan, on_delete=models.PROTECT, related_name="payments"
+        MembershipPlan,
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="payments",
     )
     recorded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -51,9 +61,20 @@ class Payment(models.Model):
     class Meta:
         ordering = ["-payment_date", "-id"]
 
+    @property
+    def is_walkin(self):
+        return self.member_id is None
+
+    @property
+    def payer_name(self):
+        if self.member_id:
+            return self.member.get_full_name() or self.member.username
+        return self.walkin_name or "Walk-In Guest"
+
     def save(self, *args, **kwargs):
-        self.period_end = self.period_start + timedelta(days=self.plan.duration_days)
+        days = self.plan.duration_days if self.plan_id else 0
+        self.period_end = self.period_start + timedelta(days=days)
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.member} - ₱{self.amount} ({self.payment_date})"
+        return f"{self.payer_name} - ₱{self.amount} ({self.payment_date})"

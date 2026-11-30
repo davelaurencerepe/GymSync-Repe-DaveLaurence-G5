@@ -9,7 +9,7 @@
             <h4 class="fw-bold text-dark mb-2">Delete this payment?</h4>
             <p class="text-muted mb-4">
                 ₱{{ payment.amount }} paid by
-                <strong class="text-dark">{{ payment.member.get_full_name|default:payment.member.username }}</strong>
+                <strong class="text-dark">{{ payment.payer_name }}</strong>
                 on {{ payment.payment_date|date:"M d, Y" }}. This cannot be undone.
             </p>
             <form method="POST" class="d-flex justify-content-center gap-2">

@@ -283,6 +283,14 @@ python manage.py runserver
 ```
 Open http://127.0.0.1:8000/
 
+### 9. Run automated tests
+
+Run the complete test suite for accounts, payments, and coaching:
+```
+python manage.py test accounts payments coaching
+```
+Tests automatically use a fast, isolated SQLite in-memory database and verify form validations, role-based access control, expiry date calculations, plan CRUD, and walk-in flows.
+
 ---
 
 ## Branching Strategy
