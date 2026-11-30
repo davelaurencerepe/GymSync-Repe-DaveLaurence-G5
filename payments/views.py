@@ -3,6 +3,7 @@ from functools import wraps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Count, Max, ProtectedError, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -56,9 +57,10 @@ def payment_list(request):
 def payment_create(request):
     form = PaymentForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        payment = form.save(commit=False)
-        payment.recorded_by = request.user
-        payment.save()
+        with transaction.atomic():
+            payment = form.save(commit=False)
+            payment.recorded_by = request.user
+            payment.save()
         messages.success(
             request,
             f"Payment recorded. Membership valid until {payment.period_end}.",
@@ -72,11 +74,12 @@ def payment_create(request):
 def walkin_create(request):
     form = WalkInPaymentForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        payment = form.save(commit=False)
-        payment.member = None
-        payment.period_start = payment.payment_date
-        payment.recorded_by = request.user
-        payment.save()
+        with transaction.atomic():
+            payment = form.save(commit=False)
+            payment.member = None
+            payment.period_start = payment.payment_date
+            payment.recorded_by = request.user
+            payment.save()
         messages.success(
             request,
             f"Walk-in payment recorded for {payment.payer_name} (₱{payment.amount}).",
@@ -94,10 +97,11 @@ def payment_update(request, pk):
     form_cls = WalkInPaymentForm if payment.is_walkin else PaymentForm
     form = form_cls(request.POST or None, instance=payment)
     if request.method == "POST" and form.is_valid():
-        updated = form.save(commit=False)
-        if updated.is_walkin:
-            updated.period_start = updated.payment_date
-        updated.save()
+        with transaction.atomic():
+            updated = form.save(commit=False)
+            if updated.is_walkin:
+                updated.period_start = updated.payment_date
+            updated.save()
         messages.success(request, "Payment updated.")
         return redirect("payments:list")
     title = "Edit Walk-In Payment" if payment.is_walkin else "Edit Payment"
