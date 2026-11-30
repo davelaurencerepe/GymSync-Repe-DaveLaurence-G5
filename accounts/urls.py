@@ -8,6 +8,7 @@ urlpatterns = [
     path('logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('dashboard/', views.dashboard_router, name='dashboard_router'),
     path('dashboard/admin/', views.admin_dashboard, name='admin_dashboard'),
+    path('dashboard/staff/', views.staff_dashboard, name='staff_dashboard'),
     path('dashboard/member/', views.member_dashboard, name='member_dashboard'),
     path('profile/', views.profile_view, name='profile'),
 ]

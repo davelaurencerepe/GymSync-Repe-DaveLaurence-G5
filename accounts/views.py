@@ -25,13 +25,18 @@ def dashboard_router(request):
     if role == 'COACH':
         return redirect('coaching:dashboard')
     if role == 'STAFF':
-        return redirect('payments:list')
+        return redirect('staff_dashboard')
     return redirect('member_dashboard')
 
 @login_required
 @role_required(['ADMIN'])
 def admin_dashboard(request):
     return render(request, 'accounts/admin_dashboard.html')
+
+@login_required
+@role_required(['STAFF'])
+def staff_dashboard(request):
+    return render(request, 'accounts/staff_dashboard.html')
 
 @login_required
 @role_required(['MEMBER'])
