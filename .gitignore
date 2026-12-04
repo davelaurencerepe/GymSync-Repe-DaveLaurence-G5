@@ -14,3 +14,6 @@ db.sqlite3
 # Uploaded user media/profiles
 profiles/
 media/
+
+# Collected static files
+staticfiles/
