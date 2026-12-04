@@ -81,11 +81,14 @@
     <!-- Content Area -->
     <div class="container py-4">
         <!-- Header Banner -->
-        <div class="p-4 mb-4 bg-white rounded-3 shadow-sm border-start border-primary border-4">
-            <h2 class="fw-bold text-dark mb-1">Member Dashboard</h2>
-            <p class="text-muted mb-0">
-                Welcome back, <strong class="text-dark">{{ user.username }}</strong>! (Role: <span class="badge bg-primary">{{ user.get_role_display }}</span>)
-            </p>
+        <div class="p-4 mb-4 bg-white rounded-3 shadow-sm border-start border-primary border-4 d-flex align-items-center gap-3">
+            {% include "accounts/_avatar.html" %}
+            <div>
+                <h2 class="fw-bold text-dark mb-1">Member Dashboard</h2>
+                <p class="text-muted mb-0">
+                    Welcome back, <strong class="text-dark">{{ user.username }}</strong>! (Role: <span class="badge bg-primary">{{ user.get_role_display }}</span>)
+                </p>
+            </div>
         </div>
 
         <div class="row g-4">

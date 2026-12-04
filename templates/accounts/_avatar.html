@@ -1,0 +1,16 @@
+{% if user.profile_photo %}
+    <img src="{{ user.profile_photo.url }}"
+         alt="{{ user.username }}"
+         class="rounded-circle border shadow-sm flex-shrink-0"
+         style="width: 64px; height: 64px; object-fit: cover;"
+         onerror="this.classList.add('d-none'); this.nextElementSibling.classList.remove('d-none');">
+    <div class="rounded-circle d-none align-items-center justify-content-center flex-shrink-0 shadow-sm"
+         style="width: 64px; height: 64px; background-color: #0f172a; color: #38bdf8; font-size: 1.65rem;">
+        <i class="bi bi-person-fill"></i>
+    </div>
+{% else %}
+    <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm"
+         style="width: 64px; height: 64px; background-color: #0f172a; color: #38bdf8; font-size: 1.65rem;">
+        <i class="bi bi-person-fill"></i>
+    </div>
+{% endif %}
