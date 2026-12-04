@@ -83,16 +83,18 @@
                     <td>{{ p.period_end|date:"M d, Y" }}</td>
                     <td class="small text-muted">{{ p.recorded_by.username|default:"-" }}</td>
                     <td class="text-end">
-                        {% if p.editable %}
-                            <a href="{% url 'payments:edit' p.pk %}" class="btn btn-outline-primary btn-sm">
-                                <i class="bi bi-pencil-square"></i> Edit
-                            </a>
-                        {% endif %}
-                        {% if user.role == "ADMIN" %}
-                            <a href="{% url 'payments:delete' p.pk %}" class="btn btn-outline-danger btn-sm">
-                                <i class="bi bi-trash"></i> Delete
-                            </a>
-                        {% endif %}
+                        <div class="d-inline-flex gap-1">
+                            {% if p.editable %}
+                                <a href="{% url 'payments:edit' p.pk %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </a>
+                            {% endif %}
+                            {% if user.role == "ADMIN" %}
+                                <a href="{% url 'payments:delete' p.pk %}" class="btn btn-outline-danger btn-sm">
+                                    <i class="bi bi-trash"></i> Delete
+                                </a>
+                            {% endif %}
+                        </div>
                     </td>
                 </tr>
                 {% empty %}

@@ -60,32 +60,44 @@
             font-size: 0.8rem;
             font-weight: 500;
         }
+        .table-responsive .table th,
+        .table-responsive .table td {
+            white-space: nowrap;
+        }
+        @media (max-width: 575.98px) {
+            .table-card { border-radius: 12px; }
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <nav class="navbar navbar-dark top-navbar py-3">
+    <nav class="navbar navbar-expand-md navbar-dark top-navbar py-2 py-md-3">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{% url 'dashboard_router' %}">
                 <i class="bi bi-lightning-charge-fill text-info fs-4"></i>
                 <span>GymSync</span>
             </a>
-            <div class="d-flex align-items-center gap-2">
-                <span class="badge {% if user.role == 'ADMIN' %}bg-danger{% else %}bg-primary{% endif %} px-3 py-2 text-uppercase fw-semibold">
-                    {{ user.get_role_display }}
-                </span>
-                <a href="{% url 'dashboard_router' %}" class="btn btn-outline-light btn-sm px-3">
-                    <i class="bi bi-arrow-left me-1"></i> Dashboard
-                </a>
-                <a href="{% url 'profile' %}" class="btn btn-outline-light btn-sm px-3">
-                    <i class="bi bi-person-circle me-1"></i> Profile
-                </a>
-                <form action="{% url 'logout' %}" method="post" class="d-inline">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-danger btn-sm px-3">
-                        <i class="bi bi-box-arrow-right me-1"></i> Logout
-                    </button>
-                </form>
+            <button class="navbar-toggler border-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar" aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse mt-3 mt-md-0" id="mainNavbar">
+                <div class="ms-auto d-flex flex-column flex-md-row align-items-stretch align-items-md-center gap-2">
+                    <span class="badge {% if user.role == 'ADMIN' %}bg-danger{% else %}bg-primary{% endif %} px-3 py-2 text-uppercase fw-semibold text-center">
+                        {{ user.get_role_display }}
+                    </span>
+                    <a href="{% url 'dashboard_router' %}" class="btn btn-outline-light btn-sm px-3">
+                        <i class="bi bi-arrow-left me-1"></i> Dashboard
+                    </a>
+                    <a href="{% url 'profile' %}" class="btn btn-outline-light btn-sm px-3">
+                        <i class="bi bi-person-circle me-1"></i> Profile
+                    </a>
+                    <form action="{% url 'logout' %}" method="post" class="d-grid d-md-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm px-3 w-100">
+                            <i class="bi bi-box-arrow-right me-1"></i> Logout
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </nav>

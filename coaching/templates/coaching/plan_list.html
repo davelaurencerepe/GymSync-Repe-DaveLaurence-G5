@@ -12,7 +12,7 @@
 </div>
 
 <div class="table-card p-4">
-    <div class="mb-3 d-flex gap-2">
+    <div class="mb-3 d-flex flex-wrap gap-2">
         <a href="{% url 'coaching:plan_list' %}" class="btn btn-sm {% if not plan_type %}btn-primary{% else %}btn-outline-primary{% endif %}">All</a>
         <a href="?type=WORKOUT" class="btn btn-sm {% if plan_type == 'WORKOUT' %}btn-primary{% else %}btn-outline-primary{% endif %}">Workout</a>
         <a href="?type=MEAL" class="btn btn-sm {% if plan_type == 'MEAL' %}btn-primary{% else %}btn-outline-primary{% endif %}">Meal</a>
@@ -30,8 +30,10 @@
                     <td>{{ p.member.get_full_name|default:p.member.username }}</td>
                     <td>{{ p.created_at|date:"M d, Y" }}</td>
                     <td class="text-end">
-                        <a href="{% url 'coaching:plan_update' p.pk %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil-square"></i> Edit</a>
-                        <a href="{% url 'coaching:plan_delete' p.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Delete</a>
+                        <div class="d-inline-flex gap-1">
+                            <a href="{% url 'coaching:plan_update' p.pk %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil-square"></i> Edit</a>
+                            <a href="{% url 'coaching:plan_delete' p.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Delete</a>
+                        </div>
                     </td>
                 </tr>
                 {% empty %}
