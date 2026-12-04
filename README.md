@@ -22,6 +22,19 @@ GymSync is a gym management web application built with Django and PostgreSQL (Su
 
 ---
 
+## User Roles
+
+| Role | Page after login | What they can do |
+|------|------------------|------------------|
+| Admin | Admin Dashboard | Manage payments (create, view, edit, delete); manage users through Django admin* |
+| Staff | Membership Payments | Record and view payments; edit the payments they recorded |
+| Coach | Coach Dashboard | View enrolled members, post workout and meal plans, schedule training sessions |
+| Member | Member Dashboard | View their own membership and payments; enroll with a coach and view their plans and sessions |
+
+\* Django admin also requires the account to have staff status (`is_staff`) and the needed permissions. A superuser has both. Setting the role to Admin alone does not grant them.
+
+---
+
 ## Tech Stack
 
 - **Backend:** Python 3.13+, Django 6.1.3, Gunicorn 27.0.1
@@ -52,6 +65,54 @@ GymSync is a gym management web application built with Django and PostgreSQL (Su
 ### 3. Coaching Portal (`coaching`)
 - **Member View (`/coaching/my-coach/`):** Members browse coaches, enroll with one coach at a time, unenroll, and view their assigned workout plans, meal/nutrition suggestions, and upcoming training sessions.
 - **Coach View (`/coaching/`):** Coaches manage enrolled members, create/edit/delete Workout & Meal plans scoped to their enrolled members, and schedule sessions on a monthly calendar with past-date and overlapping time-slot validation.
+
+---
+
+### Coaching Feature: Coach Role
+
+Members choose a coach. The coach then posts workout plans and meal suggestions for them and schedules training sessions.
+
+**How the flow works**
+
+1. A Member opens **My Coach** on their dashboard and clicks **Enroll** beside an available coach.
+2. The Coach sees the member on the **Coach Dashboard**, which also shows the number of enrolled members, plans posted, and upcoming sessions.
+3. The Coach creates workout plans or meal/nutrition suggestions and schedules sessions for that member.
+4. The Member sees the plans and upcoming sessions on the **My Coach** page.
+5. A Member can leave their coach, then enroll with another one.
+
+**Operations**
+
+| Operation | Who can do it |
+|-----------|---------------|
+| View available coaches | Member (when not enrolled) |
+| Enroll with or leave a coach | Member |
+| View enrolled members and their details | Coach (own members only) |
+| Create plans | Coach (for own enrolled members) |
+| Read, update, delete plans | Coach (own plans only) |
+| Create sessions | Coach (for own enrolled members) |
+| Read (calendar), update, delete sessions | Coach (own sessions only) |
+| View plans and upcoming sessions | Member (their own, from their current coach) |
+
+The plan list can be filtered by Workout or Meal. The schedule is shown as a monthly calendar.
+
+**Validation**
+
+- A member can have only one coach at a time
+- Plan title needs at least 3 characters, and plan details at least 5
+- A new session, or a changed session date, cannot be in the past
+- Session end time must be later than the start time
+- A coach cannot have overlapping sessions
+- The member selected for a plan or session must be enrolled with that coach
+
+**Access control**
+
+- Coach pages are limited to the Coach role, and enrollment pages to the Member role (superusers pass both role checks)
+- Visitors who are not logged in are redirected to the login page
+- Other roles get 403 Forbidden
+- Enrolling and leaving accept POST requests only
+- Coaches cannot open the payments management pages
+
+**Note:** Leaving a coach removes the enrollment but does not delete existing plans or sessions. The member no longer sees them while not enrolled with that coach, and sees them again after re-enrolling with the same coach. The former coach still has them in their plan list and calendar.
 
 ---
 
