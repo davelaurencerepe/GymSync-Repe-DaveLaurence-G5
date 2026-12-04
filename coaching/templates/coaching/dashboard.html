@@ -65,9 +65,11 @@
                             </td>
                             <td>{{ e.enrolled_at|date:"M d, Y" }}</td>
                             <td class="text-end">
-                                <a href="{% url 'coaching:member_detail' e.member.pk %}" class="btn btn-outline-primary btn-sm">View</a>
-                                <a href="{% url 'coaching:plan_create' %}?member={{ e.member.pk }}" class="btn btn-outline-success btn-sm">Add Plan</a>
-                                <a href="{% url 'coaching:session_create' %}?member={{ e.member.pk }}" class="btn btn-outline-warning btn-sm">Schedule</a>
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{% url 'coaching:member_detail' e.member.pk %}" class="btn btn-outline-primary btn-sm">View</a>
+                                    <a href="{% url 'coaching:plan_create' %}?member={{ e.member.pk }}" class="btn btn-outline-success btn-sm">Add Plan</a>
+                                    <a href="{% url 'coaching:session_create' %}?member={{ e.member.pk }}" class="btn btn-outline-warning btn-sm">Schedule</a>
+                                </div>
                             </td>
                         </tr>
                         {% empty %}

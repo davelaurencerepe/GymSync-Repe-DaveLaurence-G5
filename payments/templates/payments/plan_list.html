@@ -10,7 +10,7 @@
             <span class="badge bg-secondary ms-1">{{ plans|length }} plan{{ plans|length|pluralize }}</span>
         </p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <a href="{% url 'payments:list' %}" class="btn btn-outline-secondary fw-semibold">
             <i class="bi bi-cash-coin me-1"></i> Payments
         </a>
@@ -42,12 +42,14 @@
                         <span class="badge bg-light text-dark border">{{ plan.payment_count }}</span>
                     </td>
                     <td class="text-end">
-                        <a href="{% url 'payments:plan_edit' plan.pk %}" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-pencil-square"></i> Edit
-                        </a>
-                        <a href="{% url 'payments:plan_delete' plan.pk %}" class="btn btn-outline-danger btn-sm">
-                            <i class="bi bi-trash"></i> Delete
-                        </a>
+                        <div class="d-inline-flex gap-1">
+                            <a href="{% url 'payments:plan_edit' plan.pk %}" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-pencil-square"></i> Edit
+                            </a>
+                            <a href="{% url 'payments:plan_delete' plan.pk %}" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-trash"></i> Delete
+                            </a>
+                        </div>
                     </td>
                 </tr>
                 {% empty %}
